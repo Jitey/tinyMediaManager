@@ -1,4 +1,4 @@
-# tinyMediaManager API — Python SDK
+# tinyMediaManager API — Python SDK (unofficial)
 
 [![tests](https://github.com/Jitey/tinymediamanager/actions/workflows/tests.yml/badge.svg)](https://github.com/Jitey/tinymediamanager/actions/workflows/tests.yml)
 
