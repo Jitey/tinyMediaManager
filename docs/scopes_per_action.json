@@ -1,0 +1,931 @@
+{
+  "movie": {
+    "update": {
+      "title": "Update data sources",
+      "scopes": [
+        "all",
+        "single",
+        "path"
+      ],
+      "scope_optional": false,
+      "args": []
+    },
+    "readNfo": {
+      "title": "Read data from NFO",
+      "scopes": [
+        "new",
+        "path",
+        "tmdbId",
+        "imdbId",
+        "dataSource",
+        "unscraped",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "reloadMediaInfo": {
+      "title": "Reload media info",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tmdbId",
+        "imdbId",
+        "unscraped",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "calculateChecksum": {
+      "title": "Calculate checksum",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "type",
+          "type": "crc32 / phash / all, defaults to crc32",
+          "default": "crc32",
+          "description": "which checksum to calculate."
+        }
+      ]
+    },
+    "detectAspectRatio": {
+      "title": "Detect aspect ratio",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tmdbId",
+        "imdbId",
+        "unscraped",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "scrape": {
+      "title": "Scrape",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tmdbId",
+        "imdbId",
+        "unscraped",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "scraper",
+          "type": "tmdb, imdb, tvdb, trakt, universal_movie, omdbapi, ofdb, moviemeter, mpdbtv, \u2026",
+          "default": null,
+          "description": "use the specified scraper (optional; if omitted, the scraper from the settings will be used)."
+        }
+      ]
+    },
+    "fetchRatings": {
+      "title": "Fetch ratings",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tmdbId",
+        "imdbId",
+        "unscraped",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "assignMovieSet": {
+      "title": "Assign movie sets",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "setWatched": {
+      "title": "Set watched state",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "watched",
+          "type": "true/false",
+          "default": "true",
+          "description": "the watched state to set (optional, defaults to true)."
+        },
+        {
+          "name": "playcount",
+          "type": "number",
+          "default": "1 when watched and 0 when unwatched",
+          "description": "the play count to set (optional, defaults to 1 when watched and 0 when unwatched)."
+        }
+      ]
+    },
+    "downloadTrailer": {
+      "title": "Trailer download",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tmdbId",
+        "imdbId",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "onlyMissing",
+          "type": "true/false",
+          "default": "true if omitted",
+          "description": "only download missing trailers (optional, defaults to true if omitted)."
+        }
+      ]
+    },
+    "downloadSubtitle": {
+      "title": "Subtitle download",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tmdbId",
+        "imdbId",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "language",
+          "type": "ISO code",
+          "default": "the language of the settings if omitted",
+          "description": "the language to download the subtitles for (optional, defaults to the language of the settings if omitted)."
+        },
+        {
+          "name": "onlyMissing",
+          "type": "true/false",
+          "default": "true if omitted",
+          "description": "only download missing subtitles (optional, defaults to true if omitted)."
+        }
+      ]
+    },
+    "downloadMissingArtwork": {
+      "title": "Download missing artwork",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tmdbId",
+        "imdbId",
+        "unscraped",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "scraper",
+          "type": "comma separated list of artwork scraper ids",
+          "default": null,
+          "description": "use these artwork scrapers instead of the ones from the settings (optional)."
+        }
+      ]
+    },
+    "rename": {
+      "title": "Rename",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tmdbId",
+        "imdbId",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "profile",
+          "type": null,
+          "default": "the default profile",
+          "description": "the name of the renamer profile to use (optional, defaults to the default profile)."
+        }
+      ]
+    },
+    "export": {
+      "title": "Export to template",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tmdbId",
+        "imdbId",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "template",
+          "type": null,
+          "default": null,
+          "description": "the template name to use. Needs to be the folder name of the template."
+        },
+        {
+          "name": "exportPath",
+          "type": null,
+          "default": null,
+          "description": "path where to export your movies to."
+        }
+      ]
+    },
+    "writeNfo": {
+      "title": "Write NFO",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "cleanup": {
+      "title": "Cleanup unwanted files",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "dryRun",
+          "type": "true/false",
+          "default": "false",
+          "description": "only log unwanted files instead of deleting them (optional, defaults to false)."
+        }
+      ]
+    },
+    "postProcess": {
+      "title": "Post process",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "updateKodi": {
+      "title": "Update Kodi",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "syncTrakt": {
+      "title": "Sync with Trakt.tv",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "collection",
+          "type": "true/false",
+          "default": "true",
+          "description": "synchronize the collection state (optional, defaults to true)."
+        },
+        {
+          "name": "watched",
+          "type": "true/false",
+          "default": "true",
+          "description": "synchronize the watched state (optional, defaults to true)."
+        },
+        {
+          "name": "rating",
+          "type": "true/false",
+          "default": "true",
+          "description": "synchronize your personal rating (optional, defaults to true)."
+        }
+      ]
+    },
+    "syncSimkl": {
+      "title": "Sync with Simkl.com",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": []
+    }
+  },
+  "tvshow": {
+    "update": {
+      "title": "Update data sources",
+      "scopes": [
+        "all",
+        "single",
+        "show",
+        "path"
+      ],
+      "scope_optional": false,
+      "args": []
+    },
+    "readNfo": {
+      "title": "Read data from NFO",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tvdbId",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "reloadMediaInfo": {
+      "title": "Reload media info",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tvdbId",
+        "tmdbId",
+        "imdbId",
+        "unscraped",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "calculateChecksum": {
+      "title": "Calculate checksum",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tvdbId",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "type",
+          "type": "crc32 / phash / all, defaults to crc32",
+          "default": "crc32",
+          "description": "which checksum to calculate."
+        }
+      ]
+    },
+    "detectAspectRatio": {
+      "title": "Detect aspect ratio",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tvdbId",
+        "tmdbId",
+        "imdbId",
+        "unscraped",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "scrape": {
+      "title": "Scrape",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tvdbId",
+        "tmdbId",
+        "imdbId",
+        "unscraped",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "fetchRatings": {
+      "title": "Fetch ratings",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tvdbId",
+        "tmdbId",
+        "imdbId",
+        "unscraped",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "setWatched": {
+      "title": "Set watched state",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tvdbId",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "watched",
+          "type": "true/false",
+          "default": "true",
+          "description": "the watched state to set (optional, defaults to true)."
+        },
+        {
+          "name": "playcount",
+          "type": "number",
+          "default": "1 when watched and 0 when unwatched",
+          "description": "the play count to set (optional, defaults to 1 when watched and 0 when unwatched)."
+        }
+      ]
+    },
+    "downloadTrailer": {
+      "title": "Trailer download",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tvdbId",
+        "tmdbId",
+        "imdbId",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "onlyMissing",
+          "type": "true/false",
+          "default": "true if omitted",
+          "description": "only download missing trailers (optional, defaults to true if omitted)."
+        }
+      ]
+    },
+    "downloadSubtitle": {
+      "title": "Subtitle download",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tvdbId",
+        "tmdbId",
+        "imdbId",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "language",
+          "type": "ISO code",
+          "default": "the language of the settings if omitted",
+          "description": "the language to download the subtitles for (optional, defaults to the language of the settings if omitted)."
+        },
+        {
+          "name": "onlyMissing",
+          "type": "true/false",
+          "default": "true if omitted",
+          "description": "only download missing subtitles (optional, defaults to true if omitted)."
+        }
+      ]
+    },
+    "downloadMissingArtwork": {
+      "title": "Download missing artwork",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tvdbId",
+        "tmdbId",
+        "imdbId",
+        "unscraped",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "scraper",
+          "type": "comma separated list of artwork scraper ids",
+          "default": null,
+          "description": "use these artwork scrapers instead of the ones from the settings (optional)."
+        }
+      ]
+    },
+    "downloadTheme": {
+      "title": "Download theme",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tvdbId",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "onlyMissing",
+          "type": "true/false",
+          "default": "true if omitted",
+          "description": "only download missing themes (optional, defaults to true if omitted)."
+        }
+      ]
+    },
+    "rename": {
+      "title": "Rename",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tvdbId",
+        "tmdbId",
+        "imdbId",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "profile",
+          "type": null,
+          "default": "the default profile",
+          "description": "the name of the renamer profile to use (optional, defaults to the default profile)."
+        }
+      ]
+    },
+    "export": {
+      "title": "Export to template",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "tvdbId",
+        "tmdbId",
+        "imdbId",
+        "all"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "template",
+          "type": null,
+          "default": null,
+          "description": "the template name to use. Needs to be the folder name of the template."
+        },
+        {
+          "name": "exportPath",
+          "type": null,
+          "default": null,
+          "description": "path where to export your movies to."
+        }
+      ]
+    },
+    "writeNfo": {
+      "title": "Write NFO",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tvdbId",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "cleanup": {
+      "title": "Cleanup unwanted files",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tvdbId",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "dryRun",
+          "type": "true/false",
+          "default": "false",
+          "description": "only log unwanted files instead of deleting them (optional, defaults to false)."
+        }
+      ]
+    },
+    "postProcess": {
+      "title": "Post process",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tvdbId",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "updateKodi": {
+      "title": "Update Kodi",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tvdbId",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "full",
+          "type": "true/false",
+          "default": "true",
+          "description": "also refresh all episodes of the resolved shows (optional, defaults to true)."
+        }
+      ]
+    },
+    "syncTrakt": {
+      "title": "Sync with Trakt.tv",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tvdbId",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "collection",
+          "type": "true/false",
+          "default": "true",
+          "description": "synchronize the collection state (optional, defaults to true)."
+        },
+        {
+          "name": "watched",
+          "type": "true/false",
+          "default": "true",
+          "description": "synchronize the watched state (optional, defaults to true)."
+        },
+        {
+          "name": "rating",
+          "type": "true/false",
+          "default": "true",
+          "description": "synchronize your personal rating (optional, defaults to true)."
+        }
+      ]
+    },
+    "syncSimkl": {
+      "title": "Sync with Simkl.com",
+      "scopes": [
+        "new",
+        "path",
+        "dataSource",
+        "unscraped",
+        "all",
+        "tvdbId",
+        "tmdbId",
+        "imdbId"
+      ],
+      "scope_optional": true,
+      "args": []
+    }
+  },
+  "movieset": {
+    "scrape": {
+      "title": "Scrape",
+      "scopes": [
+        "all",
+        "name",
+        "path"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "scraper",
+          "type": null,
+          "default": null,
+          "description": "use the specified movie set scraper (optional; if omitted, the scraper from the settings will be used)."
+        }
+      ]
+    },
+    "downloadMissingArtwork": {
+      "title": "Download missing artwork",
+      "scopes": [
+        "all",
+        "name",
+        "path"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "scraper",
+          "type": "comma separated list of scraper ids",
+          "default": null,
+          "description": "use these scrapers instead of the ones from the settings (optional)."
+        }
+      ]
+    },
+    "cleanupArtwork": {
+      "title": "Cleanup artwork",
+      "scopes": [
+        "all",
+        "name",
+        "path"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "rename": {
+      "title": "Rename",
+      "scopes": [
+        "all",
+        "name",
+        "path"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "profile",
+          "type": null,
+          "default": "the default profile",
+          "description": "the name of the renamer profile to use (optional, defaults to the default profile)."
+        }
+      ]
+    },
+    "export": {
+      "title": "Export to template",
+      "scopes": [
+        "all",
+        "name",
+        "path"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "template",
+          "type": null,
+          "default": null,
+          "description": "the template name to use. Needs to be the folder name of the template."
+        },
+        {
+          "name": "exportPath",
+          "type": null,
+          "default": null,
+          "description": "path where to export your movie sets to."
+        }
+      ]
+    },
+    "writeNfo": {
+      "title": "Write NFO",
+      "scopes": [
+        "all",
+        "name",
+        "path"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "postProcess": {
+      "title": "Post process",
+      "scopes": [
+        "all",
+        "name",
+        "path"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "updateKodi": {
+      "title": "Update Kodi",
+      "scopes": [
+        "all",
+        "name",
+        "path"
+      ],
+      "scope_optional": true,
+      "args": []
+    },
+    "syncTrakt": {
+      "title": "Sync with Trakt.tv",
+      "scopes": [
+        "all",
+        "name",
+        "path"
+      ],
+      "scope_optional": true,
+      "args": [
+        {
+          "name": "collection",
+          "type": null,
+          "default": "true",
+          "description": "collection / watched / rating (true/false, all default to true) - which states to synchronize."
+        }
+      ]
+    }
+  },
+  "system": {
+    "status": {
+      "title": "Query the status",
+      "scopes": [],
+      "scope_optional": false,
+      "args": []
+    },
+    "shutdown": {
+      "title": "Shutdown",
+      "scopes": [],
+      "scope_optional": false,
+      "args": [
+        {
+          "name": "force",
+          "type": "true/false",
+          "default": "false",
+          "description": "exit immediately without waiting for the running tasks (optional, defaults to false)."
+        }
+      ]
+    }
+  }
+}

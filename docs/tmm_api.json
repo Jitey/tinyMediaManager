@@ -1,0 +1,390 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "tinyMediaManager remote control API",
+        "version": "5.3.5",
+        "description": "The tinyMediaManager remote control API lets you trigger the actions of tinyMediaManager via simple HTTP POST calls.\n\nEvery command consists of three parts:\n* **action** - which action should be performed\n* **scope** - which entities (movies / TV shows / episodes) should be processed\n* **args** - extra arguments for the action\n\nA single HTTP call can contain multiple commands (as a JSON array or a single JSON object) - this is especially\nuseful when you work with a temporary scope such as *newly found* items.\n\n**The commands are NOT executed in the order they have been sent in, but in a logical order:**\n1. update the library (`update`, `readNfo`, `reloadMediaInfo`, `calculateChecksum`, `detectAspectRatio`)\n2. scrape (`scrape`, `fetchRatings`, `assignMovieSet`) and set the watched state (`setWatched`)\n3. download tasks (`downloadTrailer`, `downloadSubtitle`, `downloadMissingArtwork`, `downloadTheme`, `cleanupArtwork`)\n4. rename (`rename`)\n5. export (`export`, `writeNfo`)\n6. cleanup unwanted leftover files (`cleanup`)\n7. post process (`postProcess`)\n8. notify/sync external services (`updateKodi`, `syncTrakt`, `syncSimkl`)\n\nMultiple HTTP calls are queued up and executed one after another.\n\n**Automated one-shot tasks:** start tinyMediaManager with the CLI option `--start-api`, send your work commands, and finish with the\n`shutdown` action - tinyMediaManager then refuses further commands (all command endpoints answer with **503**), waits until the last queued\ntask has finished, and exits on its own. The `status` action (or a plain `GET /api/system`) is only needed if you want to watch the progress,\n`force` makes `shutdown` exit immediately.\n"
+    },
+    "components": {
+        "securitySchemes": {
+            "api_key": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "api-key",
+                "description": "the API key as configured in the settings of tinyMediaManager"
+            }
+        },
+        "schemas": {
+            "Command": {
+                "type": "object",
+                "required": [
+                    "action"
+                ],
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "description": "the action to execute - see the endpoint description for all supported actions"
+                    },
+                    "scope": {
+                        "$ref": "#/components/schemas/CommandScope"
+                    },
+                    "args": {
+                        "type": "object",
+                        "description": "extra arguments for the action",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "CommandScope": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Which entities should be processed:\n* `new` (default for `/api/movie` & `/api/tvshow`) - the entities which have been found by the `update` commands of the *same* call\n* `all` (default for `/api/movieset`) - all entities of the library\n* `unscraped` - all entities which have not been scraped yet\n* `path` - the entities at the given paths (paths given in `args`)\n* `dataSource` - the entities of the given data sources (paths or indices given in `args`)\n* `tmdbId` / `imdbId` (movies) - the already scraped movies with the given TMDb/IMDb ids (ids given in `args`)\n* `tvdbId` / `tmdbId` / `imdbId` (TV shows) - the already scraped TV shows and their episodes with the given TVDb/TMDb/IMDb ids (episodes are also matched by their own id; ids given in `args`)\n* `name` (movie sets only) - the movie sets with the given titles (titles given in `args`)\n\nOnly used with the `update` command (data source scope):\n* `all` (default) - all data sources\n* `single` - the data sources with the given 1-based index (indices given in `args`)\n* `path` - the data sources at the given paths (paths given in `args`)\n* `show` - (TV shows only) the shows at the given show folder paths (paths given in `args`)\n"
+                    },
+                    "args": {
+                        "type": "array",
+                        "description": "arguments of the scope (paths, indices or IDs)",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "TmmResponse": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "type": "object",
+                        "description": "optional structured data (e.g. the status information of the system endpoint)"
+                    }
+                }
+            }
+        }
+    },
+    "security": [
+        {
+            "api_key": []
+        }
+    ],
+    "paths": {
+        "/api/movie": {
+            "post": {
+                "tags": [
+                    "movie"
+                ],
+                "operationId": "commands_movie",
+                "summary": "Queue movie commands",
+                "description": "Executes movie related commands.\n\n| action | executed in phase | extra args | description |\n|---|---|---|---|\n| `update` | 1 - update library | \u2013 | scan the data sources for new/changed movies |\n| `readNfo` | 1 - update library | \u2013 | force re-read the NFO files into the database (this may overwrite existing data!) |\n| `reloadMediaInfo` | 1 - update library | \u2013 | re-read the media info of all media files |\n| `calculateChecksum` | 1 - update library | `type`: `crc32` (default), `phash` or `all` | calculate the CRC32 and/or the perceptual hash of the main video file (only if not already set) |\n| `detectAspectRatio` | 1 - update library | \u2013 | detect the aspect ratio of the main video files |\n| `scrape` | 2 - scrape | `scraper`: id of the metadata scraper to use | scrape the metadata of the movies |\n| `fetchRatings` | 2 - scrape | \u2013 | fetch the ratings from the configured rating sources |\n| `assignMovieSet` | 2 - scrape | \u2013 | assign the movies to their movie sets (needs the scraped `movie set` data) |\n| `setWatched` | 2 - scrape | `watched`: `true` (default) / `false`, `playcount`: play count to set (default: `1` when watched, else `0`) | set the watched state of the movies |\n| `downloadTrailer` | 3 - download | `onlyMissing`: `true` (default) / `false` | download trailers |\n| `downloadSubtitle` | 3 - download | `language`: subtitle language, `onlyMissing`: `true` (default) / `false` | search and download subtitles |\n| `downloadMissingArtwork` | 3 - download | `scraper`: comma separated list of artwork scraper ids | download missing artwork |\n| `rename` | 4 - rename | `profile`: name of the renamer profile to use | rename and move the files of the movies |\n| `export` | 5 - export | `template`: name of the export template, `exportPath`: destination folder (both required) | export the movies with an export template |\n| `writeNfo` | 5 - export | \u2013 | write the movie data back to the NFO files next to the media files |\n| `cleanup` | 6 - cleanup | `dryRun`: `false` (default) / `true` | delete unwanted files (configured cleanup file types) in the folders of the movies - `dryRun` only logs the found files |\n| `postProcess` | 7 - post process | \u2013 | execute all configured post-processing scripts |\n| `updateKodi` | 8 - external | \u2013 | tell Kodi to reload the movies out of the NFO files (needs a configured Kodi host) |\n| `syncTrakt` | 8 - external | `collection`, `watched`, `rating`: `true` (default) / `false` | synchronize the movies to Trakt.tv |\n| `syncSimkl` | 8 - external | \u2013 | synchronize the watched state of the movies to Simkl.com |\n",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/Command"
+                                        }
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/Command"
+                                    }
+                                ]
+                            },
+                            "example": [
+                                {
+                                    "action": "update",
+                                    "scope": {
+                                        "name": "all"
+                                    }
+                                },
+                                {
+                                    "action": "scrape"
+                                },
+                                {
+                                    "action": "downloadMissingArtwork"
+                                },
+                                {
+                                    "action": "rename"
+                                },
+                                {
+                                    "action": "writeNfo"
+                                },
+                                {
+                                    "action": "postProcess"
+                                }
+                            ]
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "the commands have been queued for execution",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TmmResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "invalid API key"
+                    },
+                    "503": {
+                        "description": "tinyMediaManager is shutting down - no more commands are accepted"
+                    }
+                }
+            }
+        },
+        "/api/tvshow": {
+            "post": {
+                "tags": [
+                    "tvshow"
+                ],
+                "operationId": "commands_tvshow",
+                "summary": "Queue TV show commands",
+                "description": "Executes TV show related commands. Actions work on TV shows and/or episodes depending on the resolved scope.\n\n| action | executed in phase | extra args | description |\n|---|---|---|---|\n| `update` | 1 - update library | \u2013 | scan the data sources for new/changed TV shows |\n| `readNfo` | 1 - update library | \u2013 | force re-read the NFO files of shows/seasons/episodes into the database (this may overwrite existing data!) |\n| `reloadMediaInfo` | 1 - update library | \u2013 | re-read the media info of all media files |\n| `calculateChecksum` | 1 - update library | `type`: `crc32` (default), `phash` or `all` | calculate the CRC32 and/or the perceptual hash of the main video files of the episodes (only if not already set) |\n| `detectAspectRatio` | 1 - update library | \u2013 | detect the aspect ratio of the main video files |\n| `scrape` | 2 - scrape | \u2013 | scrape the metadata of the TV shows and episodes (also syncs to Trakt if enabled) |\n| `fetchRatings` | 2 - scrape | \u2013 | fetch the ratings from the configured rating sources |\n| `setWatched` | 2 - scrape | `watched`: `true` (default) / `false`, `playcount`: play count to set (default: `1` when watched, else `0`) | set the watched state of the episodes |\n| `downloadTrailer` | 3 - download | `onlyMissing`: `true` (default) / `false` | download trailers |\n| `downloadSubtitle` | 3 - download | `language`: subtitle language, `onlyMissing`: `true` (default) / `false` | search and download subtitles |\n| `downloadMissingArtwork` | 3 - download | `scraper`: comma separated list of artwork scraper ids | download missing artwork |\n| `downloadTheme` | 3 - download | `onlyMissing`: `true` (default) / `false` | download TV show theme files |\n| `rename` | 4 - rename | `profile`: name of the renamer profile to use | rename and move the files of the shows/episodes |\n| `export` | 5 - export | `template`: name of the export template, `exportPath`: destination folder (both required) | export the TV shows with an export template |\n| `writeNfo` | 5 - export | \u2013 | write the show/season/episode data back to the NFO files next to the media files |\n| `cleanup` | 6 - cleanup | `dryRun`: `false` (default) / `true` | delete unwanted files (configured cleanup file types) in the folders of the shows/episodes - `dryRun` only logs the found files |\n| `postProcess` | 7 - post process | \u2013 | execute all configured post-processing scripts for shows and episodes |\n| `updateKodi` | 8 - external | `full`: `true` (default) / `false` | tell Kodi to reload the shows/episodes out of the NFO files (`full` also refreshes all episodes of a show) - needs a configured Kodi host |\n| `syncTrakt` | 8 - external | `collection`, `watched`, `rating`: `true` (default) / `false` | synchronize the TV shows to Trakt.tv |\n| `syncSimkl` | 8 - external | \u2013 | synchronize the watched state of the TV shows to Simkl.com |\n",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/Command"
+                                        }
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/Command"
+                                    }
+                                ]
+                            },
+                            "example": [
+                                {
+                                    "action": "update",
+                                    "scope": {
+                                        "name": "all"
+                                    }
+                                },
+                                {
+                                    "action": "scrape"
+                                },
+                                {
+                                    "action": "downloadMissingArtwork"
+                                },
+                                {
+                                    "action": "rename"
+                                },
+                                {
+                                    "action": "writeNfo"
+                                },
+                                {
+                                    "action": "postProcess"
+                                }
+                            ]
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "the commands have been queued for execution",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TmmResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "invalid API key"
+                    },
+                    "503": {
+                        "description": "tinyMediaManager is shutting down - no more commands are accepted"
+                    }
+                }
+            }
+        },
+        "/api/movieset": {
+            "post": {
+                "tags": [
+                    "movieset"
+                ],
+                "operationId": "commands_movieset",
+                "summary": "Queue movie set commands",
+                "description": "Executes movie set related commands.\n\n| action | executed in phase | extra args | description |\n|---|---|---|---|\n| `scrape` | 2 - scrape | `scraper`: id of the movie set scraper to use | scrape the metadata of the movie sets |\n| `downloadMissingArtwork` | 3 - download | `scraper`: comma separated list of movie set scraper ids | download missing artwork of the movie sets |\n| `cleanupArtwork` | 3 - download | \u2013 | move existing artwork of the movie sets into the correct folders (according to the settings) |\n| `rename` | 4 - rename | `profile`: name of the renamer profile to use | rename and move the files of all movies in the movie sets |\n| `export` | 5 - export | `template`: name of the export template, `exportPath`: destination folder (both required) | export the movie sets with an export template |\n| `writeNfo` | 5 - export | \u2013 | write the movie set data back to the NFO files (needs configured movie set NFO filenames) |\n| `postProcess` | 7 - post process | \u2013 | execute all configured post-processing scripts for movie sets and their movies |\n| `updateKodi` | 8 - external | \u2013 | tell Kodi to reload the movies of the movie sets out of the NFO files (needs a configured Kodi host) |\n| `syncTrakt` | 8 - external | `collection`, `watched`, `rating`: `true` (default) / `false` | synchronize the movies of the movie sets to Trakt.tv |\n",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/Command"
+                                        }
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/Command"
+                                    }
+                                ]
+                            },
+                            "example": [
+                                {
+                                    "action": "scrape",
+                                    "scope": {
+                                        "name": "all"
+                                    }
+                                },
+                                {
+                                    "action": "downloadMissingArtwork",
+                                    "scope": {
+                                        "name": "all"
+                                    }
+                                },
+                                {
+                                    "action": "writeNfo",
+                                    "scope": {
+                                        "name": "all"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "the commands have been queued for execution",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TmmResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "invalid API key"
+                    },
+                    "503": {
+                        "description": "tinyMediaManager is shutting down - no more commands are accepted"
+                    }
+                }
+            }
+        },
+        "/api/system": {
+            "get": {
+                "tags": [
+                    "system"
+                ],
+                "operationId": "status",
+                "summary": "Get the current state of tinyMediaManager",
+                "description": "Convenience shortcut for the `status` action - returns the state in the `data` field of the response",
+                "responses": {
+                    "200": {
+                        "description": "the current state",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TmmResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "invalid API key"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "system"
+                ],
+                "operationId": "commands_system",
+                "summary": "Query the state of tinyMediaManager or initiate a shutdown",
+                "description": "Executes system related commands (no data source scope needed).\n\n| action | extra args | description |\n|---|---|---|\n| `status` | \u2013 | returns the current state of tinyMediaManager in the `data` field of the response: version, state (`RUNNING` / `SHUTTING_DOWN`), busy flag, queued/running tasks and worker pool state |\n| `shutdown` | `force`: `false` (default) / `true` | no more commands will be accepted (all command endpoints answer with **503**) and tinyMediaManager exits after the last task has finished - with `force` it exits immediately |\n",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/Command"
+                                        }
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/Command"
+                                    }
+                                ]
+                            },
+                            "example": [
+                                {
+                                    "action": "status"
+                                },
+                                {
+                                    "action": "shutdown",
+                                    "args": {
+                                        "force": "false"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "the status data or the initiated shutdown",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TmmResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "invalid API key"
+                    }
+                }
+            }
+        },
+        "/api/docs": {
+            "get": {
+                "tags": [
+                    "docs"
+                ],
+                "summary": "Get the description of this API",
+                "description": "Returns this OpenAPI (swagger style) document as JSON",
+                "responses": {
+                    "200": {
+                        "description": "the OpenAPI document",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "invalid API key"
+                    }
+                }
+            }
+        }
+    }
+}

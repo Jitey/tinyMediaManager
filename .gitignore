@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.vscode
+.env
+
+# local scratchpad, not published (examples/ holds the public example)
+main.py
+
+docs/tmm_api.md

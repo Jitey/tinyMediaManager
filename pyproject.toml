@@ -1,0 +1,34 @@
+[project]
+name = "tinymediamanager"
+version = "0.1.0"
+description = "Unofficial Python SDK for the tinyMediaManager remote control HTTP API"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Jitey" }]
+keywords = ["tinymediamanager", "tmm", "api", "sdk", "media", "scraper"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Multimedia :: Video",
+    "Typing :: Typed",
+]
+dependencies = ["requests>=2.34.2"]
+
+[project.urls]
+Homepage = "https://github.com/Jitey/tinymediamanager"
+Source = "https://github.com/Jitey/tinymediamanager"
+Issues = "https://github.com/Jitey/tinymediamanager/issues"
+
+[dependency-groups]
+dev = ["icecream>=2.3.0", "python-dotenv>=1.2.4"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tinymediamanager"]
